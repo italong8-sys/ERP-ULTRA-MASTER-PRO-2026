@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP ULTRA MASTER PRO - V2026</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root {
+    --bg: #0f172a;
+    --card: #020617;
+    --text: #e2e8f0;
+    --accent: #38bdf8;
+    --neon-pink: #ff00ff;
+    --neon-green: #39ff14;
+}
+
+.light-mode {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --accent: #0284c7;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui;
+    background: var(--bg);
+    color: var(--text);
+    transition: 0.3s;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: #020617;
+    border-bottom: 2px solid var(--accent);
+}
+
+.user-area { display: flex; align-items: center; gap: 15px; }
+.user { color: var(--neon-green); font-weight: bold; text-shadow: 0 0 5px var(--neon-green); }
+.config-btn { cursor: pointer; font-size: 22px; transition: transform 0.4s; }
+.config-btn:hover { transform: rotate(90deg); }
+
+/* ⚡ BOTÃO MERCADO PAGO NEON */
+.apoio-container { padding: 15px; display: flex; justify-content: center; }
+.btn-mercado-pago {
+    text-decoration: none; width: 100%; max-width: 600px; padding: 14px;
+    text-align: center; border: 2px solid var(--neon-pink); color: var(--neon-pink);
+    border-radius: 12px; font-weight: 900; text-transform: uppercase;
+    box-shadow: 0 0 15px var(--neon-pink), inset 0 0 5px var(--neon-pink);
+    text-shadow: 0 0 5px var(--neon-pink);
+    transition: 0.3s; cursor: pointer;
+}
+.btn-mercado-pago:hover { background: var(--neon-pink); color: white; box-shadow: 0 0 25px var(--neon-pink); }
+
+.menu-geral {
+    display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 20px;
+    background: rgba(0,0,0,0.3);
+}
+
+.menu-geral button {
+    flex: 1; min-width: 150px; padding: 12px; border: none; border-radius: 8px;
+    background: var(--accent); color: white; font-weight: bold; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+@media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+.card { background: var(--card); padding: 25px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+h3 { margin-top: 0; color: var(--accent); border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin-bottom: 20px; }
+
+label { font-size: 13px; font-weight: bold; margin-top: 15px; display: block; color: var(--accent); }
+input, select { 
+    width: 100%; padding: 12px; margin-top: 5px; border-radius: 8px; 
+    border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; 
+}
+
+button.action { width: 100%; padding: 14px; margin-top: 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-save { background: var(--neon-green); color: #020617; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+th { background: #1e293b; color: var(--accent); padding: 12px; text-align: left; }
+td { padding: 12px; border-bottom: 1px solid #1e293b; }
+
+#reader { width: 100%; max-width: 400px; margin: 10px auto; border-radius: 10px; overflow: hidden; }
+
+/* BOTÃO WHATSAPP FINAL */
+.footer-whatsapp { padding: 40px 20px; text-align: center; }
+.btn-whats-final {
+    background: #25d366; color: white; padding: 18px 30px; border-radius: 50px;
+    text-decoration: none; font-weight: bold; font-size: 18px; display: inline-flex;
+    align-items: center; gap: 10px; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+}
+
+#modalConfig { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+    <div>🚀 <strong>ERP ULTRA MASTER PRO</strong></div>
+    <div class="user-area">
+        <span id="usuarioTopo" class="user"></span>
+        <span class="config-btn" onclick="abrirConfig()">⚙️</span>
+    </div>
+</header>
+
+<div id="loginArea" style="display: flex; justify-content: center; padding: 80px 20px;">
+    <div class="card" style="width: 100%; max-width: 380px;">
+        <h3>🔐 Acesso ao Sistema Detalhado</h3>
+        <label>👤 Nome de Usuário Identificador</label><input id="userLogin" placeholder="Digite seu usuário...">
+        <label>🔑 Senha de Segurança Criptografada</label><input id="passLogin" type="password" placeholder="••••••••">
+        <button class="action btn-save" onclick="autenticar()">🔓 VALIDAR E ACESSAR</button>
+    </div>
+</div>
+
+<div id="app" class="hidden">
+    <div class="apoio-container">
+        <a href="https://mpago.la/33gLBCv" target="_blank" class="btn-mercado-pago">⚡ Apoie o Projeto via Mercado Pago ⚡</a>
+    </div>
+
+    <nav class="menu-geral">
+        <button onclick="mostrar('estoque')">📦 Estoque Geral</button>
+        <button onclick="mostrar('notas')">🧾 Notas Fiscais (Entrada)</button>
+        <button onclick="mostrar('materiais')">📥 Log de Entradas</button>
+        <button onclick="mostrar('requisicao')">📝 Requisições / Saídas</button>
+        <button onclick="logout()" style="background:#ef4444;">🚪 Encerrar Sessão</button>
+    </nav>
+
+    <div id="estoque" class="container section">
+        <div class="card">
+            <h3>📦 🛠️ Cadastro Detalhado de Materiais</h3>
+            
+            <label>🏷️ Nome do Produto / Descrição Técnica</label>
+            <input id="estNome" placeholder="Ex: Parafuso Sextavado 10mm">
+            
+            <label>🔢 Quantidade Física Inicial</label>
+            <input id="estQtd" type="number" placeholder="0">
+            
+            <label>⚠️ Nível de Estoque Mínimo (Alerta)</label>
+            <input id="estMin" type="number" placeholder="Ex: 10">
+            
+            <label>🔖 Código de Barras / SKU Único</label>
+            <div style="display:flex; gap:5px;">
+                <input id="estCod" placeholder="Escaneie ou digite...">
+                <button onclick="mostrar('scanner')" style="width:50px; background:var(--accent); border:none; border-radius:8px; cursor:pointer;">📷</button>
+            </div>
+            
+            <button class="action btn-save" onclick="addEstoque()">💾 SALVAR NO INVENTÁRIO</button>
+        </div>
+        
+        <div class="card">
+            <h3>📊 📋 Inventário Atualizado (A-Z)</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>📦 Produto</th><th>🔢 Saldo</th><th>⚠️ Min</th></tr></thead>
+                    <tbody id="tabEstoque"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="notas" class="container section hidden">
+        <div class="card">
+            <h3>🧾 📥 Lançamento de Notas Fiscais</h3>
+            <label>🔢 Número Serial da NF</label><input id="nfNum" placeholder="Ex: 000.123.456">
+            <label>🏢 Nome Fantasia do Fornecedor</label><input id="nfForn" placeholder="Ex: Distribuidora Brasil LTDA">
+            <label>📦 Selecionar Item do Estoque</label><select id="nfItem"></select>
+            <label>📊 Quantidade Recebida conforme NF</label><input id="nfQtd" type="number" placeholder="0">
+            <button class="action btn-save" onclick="lancarNF()">➕ DAR ENTRADA NA NF</button>
+        </div>
+        <div class="card">
+            <h3>📜 💾 Histórico de Lançamentos de Notas</h3>
+            <table id="tabNotas">
+                <thead><tr><th>🔢 NF</th><th>🏢 Fornecedor</th><th>📦 Item</th><th>📊 Qtd</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="materiais" class="container section hidden">
+        <div class="card" style="grid-column: span 2;">
+            <h3>📥 🕒 Registro Cronológico de Entrada de Materiais</h3>
+            <table>
+                <thead><tr><th>📅 Data e Hora</th><th>📑 Documento</th><th>👤 Responsável</th></tr></thead>
+                <tbody id="tabEntradasLog"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="requisicao" class="container section hidden">
+        <div class="card">
+            <h3>📝 ✍️ Nova Requisição de Saída</h3>
+            <label>👤 Nome Completo do Funcionário</label><input id="reqFunc" placeholder="Quem está retirando?">
+            <label>🆔 Número de Matrícula Operacional</label><input id="reqMat" placeholder="Ex: 55021">
+            <label>📦 Material Solicitado</label><select id="reqItem"></select>
+            <label>🔢 Quantidade para Retirada</label><input id="reqQtd" type="number" placeholder="0">
+            <button class="action btn-save" onclick="gerarRequisicao()">📄 GERAR COMPROVANTE (PDF)</button>
+        </div>
+        <div class="card">
+            <h3>🔍 📑 Histórico de Retiradas por Colaborador</h3>
+            <input id="pesquisaFunc" placeholder="🔍 Digite o nome para filtrar histórico..." onkeyup="filtrarRetiradas()">
+            <table id="tabReq">
+                <thead><tr><th>📅 Data</th><th>👤 Func.</th><th>📦 Item</th><th>🔢 Qtd</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="scanner" class="container section hidden">
+        <div class="card" style="grid-column: span 2; text-align:center;">
+            <h3>📷 🔍 Scanner de Código de Barras Ativo</h3>
+            <div id="reader"></div>
+            <button class="action" style="background:#ef4444; color:white;" onclick="fecharScanner()">❌ CANCELAR LEITURA</button>
+        </div>
+    </div>
+</div>
+
+<div class="footer-whatsapp">
+    <a href="https://w.app/erpultramasterpro" target="_blank" class="btn-whats-final">
+        💬 Quero um Controle de Estoque Personalizado
+    </a>
+    <p style="margin-top:15px; opacity:0.6; font-size:12px;">Precisa de funções exclusivas? Clique acima e fale comigo agora!</p>
+</div>
+
+<div id="modalConfig">
+    <div class="card" style="width: 340px;">
+        <h3>⚙️ 🛠️ Ajustes do Sistema</h3>
+        <button class="action" onclick="toggleTema()">🌓 ALTERAR TEMA (CLARO/ESCURO)</button>
+        <label>🔑 Definir Nova Senha de Acesso</label><input id="newPass" type="password" placeholder="Nova senha...">
+        <button class="action btn-save" onclick="saveConfig()">💾 GRAVAR ALTERAÇÕES</button>
+        <button class="action" style="background:#ef4444; color:white;" onclick="fecharConfig()">✖️ FECHAR</button>
+    </div>
+</div>
+
+<script>
+// --- BANCO DE DATA ---
+let db = {
+    estoque: JSON.parse(localStorage.getItem('db_est')) || [],
+    notas: JSON.parse(localStorage.getItem('db_notas')) || [],
+    requisicoes: JSON.parse(localStorage.getItem('db_req')) || [],
+    usuarios: JSON.parse(localStorage.getItem('db_users')) || {'admin': '123'}
+};
+
+function salvar() {
+    localStorage.setItem('db_est', JSON.stringify(db.estoque));
+    localStorage.setItem('db_notas', JSON.stringify(db.notas));
+    localStorage.setItem('db_req', JSON.stringify(db.requisicoes));
+    localStorage.setItem('db_users', JSON.stringify(db.usuarios));
+    renderizarTudo();
+}
+
+// --- LOGIN ---
+function autenticar() {
+    const u = userLogin.value, p = passLogin.value;
+    if(!u || !p) return alert("Preencha os dados de acesso!");
+    if(!db.usuarios[u]) db.usuarios[u] = p; 
+    if(db.usuarios[u] === p) {
+        localStorage.setItem('logado', u);
+        location.reload();
+    } else { alert("Senha incorreta!"); }
+}
+function logout() { localStorage.removeItem('logado'); location.reload(); }
+
+// --- NAVEGAÇÃO ---
+function mostrar(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    if(id === 'scanner') iniciarScanner();
+}
+
+// --- ESTOQUE ---
+function addEstoque() {
+    if(!estNome.value || !estQtd.value) return alert("Preencha os campos obrigatórios!");
+    db.estoque.push({nome: estNome.value, qtd: +estQtd.value, min: +estMin.value, cod: estCod.value});
+    salvar();
+    estNome.value = ""; estQtd.value = ""; estMin.value = ""; estCod.value = "";
+    alert("✅ Produto cadastrado com sucesso!");
+}
+
+// --- NOTAS FISCAIS ---
+function lancarNF() {
+    const item = db.estoque.find(e => e.nome === nfItem.value);
+    if(!item) return alert("Selecione um item!");
+    item.qtd += +nfQtd.value;
+    db.notas.push({
+        numero: nfNum.value, fornecedor: nfForn.value, item: nfItem.value, qtd: nfQtd.value,
+        data: new Date().toLocaleDateString(), hora: new Date().toLocaleTimeString(),
+        user: localStorage.getItem('logado')
+    });
+    salvar();
+    alert("✅ Nota Fiscal lançada e estoque atualizado!");
+}
+
+// --- REQUISIÇÕES ---
+function gerarRequisicao() {
+    if(!reqFunc.value || !reqQtd.value) return alert("Preencha os dados da requisição!");
+    const r = {
+        funcionario: reqFunc.value, matricula: reqMat.value,
+        item: reqItem.value, qtd: reqQtd.value, data: new Date().toLocaleDateString()
+    };
+    const itemEst = db.estoque.find(e => e.nome === r.item);
+    if(itemEst) {
+        if(itemEst.qtd < r.qtd) return alert("Saldo insuficiente em estoque!");
+        itemEst.qtd -= +r.qtd;
+    }
+    db.requisicoes.push(r);
+    salvar();
+    imprimirPDF(r);
+}
+
+function imprimirPDF(r) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFont("helvetica", "bold");
+    doc.text("COMPROVANTE DE REQUISIÇÃO DE MATERIAIS", 105, 20, {align: 'center'});
+    doc.setFont("helvetica", "normal");
+    doc.text(`Funcionário: ${r.funcionario}`, 20, 40);
+    doc.text(`Matrícula: ${r.matricula}`, 20, 50);
+    doc.text(`Data de Retirada: ${r.data}`, 20, 60);
+    doc.autoTable({ startY: 70, head: [['Material Solicitado', 'Quantidade']], body: [[r.item, r.qtd]] });
+    let fY = doc.lastAutoTable.finalY + 40;
+    doc.text("__________________________", 20, fY);
+    doc.text("Assinatura do Funcionário", 20, fY + 7);
+    doc.text("__________________________", 120, fY);
+    doc.text("Visto do Almoxarife", 120, fY + 7);
+    doc.save(`REQ_${r.funcionario}_${r.data}.pdf`);
+}
+
+// --- SCANNER FUNCIONAL ---
+let html5QrCode;
+function iniciarScanner() {
+    html5QrCode = new Html5Qrcode("reader");
+    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+    html5QrCode.start({ facingMode: "environment" }, config, (decodedText) => {
+        document.getElementById('estCod').value = decodedText;
+        fecharScanner();
+        alert("✅ Código capturado: " + decodedText);
+    }).catch(err => {
+        alert("Erro ao acessar câmera: " + err);
+        mostrar('estoque');
+    });
+}
+function fecharScanner() {
+    if(html5QrCode) {
+        html5QrCode.stop().then(() => {
+            html5QrCode.clear();
+            mostrar('estoque');
+        });
+    }
+}
+
+// --- RENDERS ---
+function renderizarTudo() {
+    db.estoque.sort((a,b) => a.nome.localeCompare(b.nome));
+    tabEstoque.innerHTML = db.estoque.map(e => `
+        <tr style="${e.qtd <= e.min ? 'color:#f87171; font-weight:bold;' : ''}">
+            <td>${e.nome}</td><td>${e.qtd}</td><td>${e.min}</td>
+        </tr>`).join('');
+    
+    const opts = db.estoque.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('');
+    nfItem.innerHTML = opts; reqItem.innerHTML = opts;
+    tabNotas.querySelector('tbody').innerHTML = db.notas.map(n => `<tr><td>${n.numero}</td><td>${n.fornecedor}</td><td>${n.item}</td><td>${n.qtd}</td></tr>`).join('');
+    tabEntradasLog.innerHTML = db.notas.map(n => `<tr><td>${n.data} ${n.hora}</td><td>Nota: ${n.numero}</td><td>${n.user}</td></tr>`).join('');
+    filtrarRetiradas();
+}
+
+function filtrarRetiradas() {
+    const termo = pesquisaFunc.value.toLowerCase();
+    const filtrados = db.requisicoes.filter(r => r.funcionario.toLowerCase().includes(termo));
+    tabReq.querySelector('tbody').innerHTML = filtrados.map(r => `<tr><td>${r.data}</td><td>${r.funcionario}</td><td>${r.item}</td><td>${r.qtd}</td></tr>`).join('');
+}
+
+// --- INIT ---
+window.onload = () => {
+    const logado = localStorage.getItem('logado');
+    if(logado) {
+        loginArea.classList.add('hidden');
+        app.classList.remove('hidden');
+        usuarioTopo.innerText = `👤 ${logado.toUpperCase()}`;
+        if(localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');
+        renderizarTudo();
+    }
+};
+
+function abrirConfig() { modalConfig.style.display = 'flex'; }
+function fecharConfig() { modalConfig.style.display = 'none'; }
+function toggleTema() { document.body.classList.toggle('light-mode'); localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark'); }
+function saveConfig() { if(newPass.value) { db.usuarios[localStorage.getItem('logado')] = newPass.value; salvar(); alert("Senha alterada!"); } }
+</script>
+
+</body>
+</html>
